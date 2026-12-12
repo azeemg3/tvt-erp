@@ -40,7 +40,7 @@
 	<!-- summernote -->
 	<link rel="stylesheet" href="{{ URL::asset('public/plugins/summernote/summernote-bs4.css') }}">
 </head>
-<body class="hold-transition sidebar-mini layout-navbar-fixed text-sm">
+<body class="hold-transition sidebar-mini layout-navbar-fixed layout-footer-fixed text-sm">
         {{--<div class="loader-bg">--}}
 				{{--<div class="loader-bar">--}}
 				{{--</div>--}}
@@ -50,11 +50,14 @@
            @include('layouts.navbar')
            @include('layouts.aside')
             @yield('content')
+			@php
+				$footerCompany = $company ?? \App\Models\Company::current();
+			@endphp
 			<footer class="main-footer">
-				<strong>Copyright &copy; 2021 <a href="https://uotrips.com/">Tour Vision Travel Pvt Ltd.</a></strong>
+				<strong>{!! $footerCompany->footerCopyrightHtml(true) !!}</strong>
 				All rights reserved.
 				<div class="float-right d-none d-sm-inline-block">
-					<b>Version</b> 0.0.1
+					<b>Version</b> {{ $footerCompany->app_version }}
 				</div>
 			</footer>
 			<!-- Control Sidebar -->

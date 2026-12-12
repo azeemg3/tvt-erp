@@ -60,12 +60,55 @@ class Company extends Model
                 'iata_no' => '133',
                 'ntn' => '85212',
                 'powered_by' => 'Al-Hussain Int',
+                'version' => '0.0.1',
                 'contact_no' => '+92 021 35210452 - +92 333 2071887',
                 'logo' => self::DEFAULT_LOGO,
             ]);
         }
 
         return static::$current = $company;
+    }
+
+    /**
+     * Website URL with scheme for footer / print links.
+     */
+    public function getWebsiteUrlAttribute(): string
+    {
+        $website = trim((string) ($this->website ?? ''));
+        if ($website === '') {
+            return '';
+        }
+        if (!preg_match('#^https?://#i', $website)) {
+            return 'https://' . $website;
+        }
+
+        return $website;
+    }
+
+    /**
+     * Application / report version from business settings.
+     */
+    public function getAppVersionAttribute(): string
+    {
+        $version = trim((string) ($this->attributes['version'] ?? ''));
+
+        return $version !== '' ? $version : '0.0.1';
+    }
+
+    /**
+     * Standard copyright line used in app + report footers.
+     */
+    public function footerCopyrightHtml(bool $withLink = true): string
+    {
+        $name = e($this->name ?: config('app.name', 'Company'));
+        $year = date('Y');
+        if ($withLink && $this->website_url !== '') {
+            $nameHtml = '<a href="' . e($this->website_url) . '">' . $name . '</a>';
+        } else {
+            $nameHtml = $name;
+        }
+
+        return 'Copyright &copy; ' . $year . ' ' . $nameHtml . '.';
     }
 
     /**

@@ -219,15 +219,7 @@
                             <button type="button" id="printDiv" class="btn btn-sm btn-print-report"><i class="fa fa-print"></i> Print</button>
                         </div>
 
-                        <div class="report-footer report-show" id="report_footer">
-                            <table>
-                                <tr>
-                                    <td style="text-align:left;">Copyright &copy; {{ date('Y') }} {{ $company->name }}.</td>
-                                    <td style="text-align:center;">@if(!empty($company->website))Website: {{ $company->website }}@endif</td>
-                                    <td style="text-align:right;">{{ $company->powered_by ?: 'All rights reserved.' }}</td>
-                                </tr>
-                            </table>
-                        </div>
+                        @include('Reports.partials.report_screen_footer')
                     </div>
                 </div>
             </div>

@@ -112,6 +112,39 @@
             padding: 12px;
         }
         .stmt-total-label { text-align: right !important; padding-right: 8px !important; }
+        .stmt-summary-wrap {
+            width: 420px;
+            max-width: 100%;
+            margin: 6px auto 14px;
+        }
+        .stmt-summary {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+        }
+        .stmt-summary .summary-title td {
+            background: #6c757d;
+            color: #fff;
+            text-align: center;
+            font-weight: 700;
+            font-size: 12px;
+            padding: 5px;
+            border: 1px solid #5a6268;
+        }
+        .stmt-summary td {
+            border: 1px solid #b0b0b0;
+            padding: 4px 8px;
+        }
+        .stmt-summary .label { text-align: left; }
+        .stmt-summary .value { text-align: right; white-space: nowrap; font-weight: 600; width: 40%; }
+        .stmt-summary .gross-row td {
+            background: #efefef;
+            font-weight: 700;
+        }
+        .stmt-summary .net-row td {
+            background: #d9d9d9;
+            font-weight: 700;
+        }
         .report-actions .btn { margin-right: 6px; margin-bottom: 6px; }
         .btn-excel { background-color: #17a2b8; border-color: #17a2b8; color: #fff; }
         .btn-word { background-color: #007bff; border-color: #007bff; color: #fff; }
@@ -263,6 +296,12 @@
                             </tbody>
                         </table>
 
+                        <div class="stmt-summary-wrap report-show" id="summary_wrap" style="display:none;">
+                            <table class="stmt-summary" id="summary_table">
+                                <tbody id="summary_body"></tbody>
+                            </table>
+                        </div>
+
                         <div class="report-actions no-report">
                             <button type="button" class="btn btn-sm btn-excel exportToExcel"><i class="fa fa-file-excel"></i> Excel</button>
                             <button type="button" class="btn btn-sm btn-word exportToWord"><i class="fa fa-file-word"></i> Word</button>
@@ -271,15 +310,7 @@
                             <button type="button" id="printDiv" class="btn btn-sm btn-print-report"><i class="fa fa-print"></i> Print</button>
                         </div>
 
-                        <div class="report-footer report-show" id="report_footer">
-                            <table>
-                                <tr>
-                                    <td style="text-align:left;">Copyright &copy; {{ date('Y') }} {{ $company->name }}.</td>
-                                    <td style="text-align:center;">@if(!empty($company->website))Website: {{ $company->website }}@endif</td>
-                                    <td style="text-align:right;">{{ $company->powered_by ?: 'All rights reserved.' }}</td>
-                                </tr>
-                            </table>
-                        </div>
+                        @include('Reports.partials.report_screen_footer')
                     </div>
                 </div>
             </div>
@@ -410,11 +441,35 @@
             }
             var t = totals || {};
             html += '<tr class="total-row">';
-            html += '<td colspan="5" class="stmt-total-label">Total :</td>';
+            html += '<td colspan="5" class="stmt-total-label">Total Receipts/Payments :</td>';
             html += '<td class="text-right">' + formatAmount(t.receipts, true) + '</td>';
             html += '<td class="text-right">' + formatAmount(t.payments, true) + '</td>';
             html += '</tr>';
             return html;
+        }
+
+        function formatSummaryAmount(num) {
+            num = parseFloat(num) || 0;
+            return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function renderSummary(summary) {
+            var s = summary || {};
+            var html = '';
+            html += '<tr class="summary-title"><td colspan="2">Summary</td></tr>';
+            html += '<tr class="gross-row"><td class="label">Gross Sales :</td><td class="value">' + formatSummaryAmount(s.gross_sales) + '</td></tr>';
+            html += '<tr><td class="label">Opening Balance :</td><td class="value">' + formatSummaryAmount(s.opening_balance) + '</td></tr>';
+            html += '<tr><td class="label">(+) Sales :</td><td class="value">' + formatSummaryAmount(s.sales) + '</td></tr>';
+            html += '<tr><td class="label">(+) Debit Note :</td><td class="value">' + formatSummaryAmount(s.debit_note) + '</td></tr>';
+            html += '<tr><td class="label">(+) Bookings :</td><td class="value">' + formatSummaryAmount(s.bookings) + '</td></tr>';
+            html += '<tr class="net-row"><td class="label">Net Sales :</td><td class="value">' + formatSummaryAmount(s.net_sales) + '</td></tr>';
+            html += '<tr><td class="label">(-) Void/Refund :</td><td class="value">' + formatSummaryAmount(s.void_refund) + '</td></tr>';
+            html += '<tr><td class="label">(-) Cancellation :</td><td class="value">' + formatSummaryAmount(s.cancellation) + '</td></tr>';
+            html += '<tr><td class="label">(-) Receipt :</td><td class="value">' + formatSummaryAmount(s.receipt) + '</td></tr>';
+            html += '<tr><td class="label">(+) Payments :</td><td class="value">' + formatSummaryAmount(s.payments) + '</td></tr>';
+            html += '<tr class="net-row"><td class="label">Net Receivable/Payable :</td><td class="value">' + formatSummaryAmount(s.net_receivable) + '</td></tr>';
+            $('#summary_body').html(html);
+            $('#summary_wrap').show();
         }
 
         function get_data() {
@@ -439,6 +494,7 @@
                     updatePrintMeta(data.printed_by);
                     $('#invoices_body').html(renderInvoiceRows(data.invoices || [], data.invoice_totals || {}));
                     $('#receipts_body').html(renderReceiptRows(data.receipts || [], data.receipt_totals || {}));
+                    renderSummary(data.summary || {});
                     $("#loader").hide();
                 },
                 error: function (xhr) {
@@ -481,6 +537,8 @@
             $('#invoices_table tr').clone().appendTo($tmp);
             $tmp.append('<tr><td colspan="' + invoiceColspan + '"></td></tr>');
             $('#receipts_table tr').clone().appendTo($tmp);
+            $tmp.append('<tr><td colspan="' + invoiceColspan + '"></td></tr>');
+            $('#summary_table tr').clone().appendTo($tmp);
             $tmp.table2excel({
                 exclude: ".noExl",
                 name: "{{ $reportTitle }}",
@@ -499,8 +557,9 @@
             var meta = document.querySelector('.stmt-print-meta').outerHTML;
             var invoices = document.getElementById('invoices_table').outerHTML;
             var receipts = document.getElementById('receipts_table').outerHTML;
+            var summary = document.getElementById('summary_wrap').outerHTML;
             var footer = document.getElementById('report_footer').outerHTML;
-            var html = '<html><head><meta charset="utf-8"></head><body>' + header + meta + invoices + receipts + footer + '</body></html>';
+            var html = '<html><head><meta charset="utf-8"></head><body>' + header + meta + invoices + receipts + summary + footer + '</body></html>';
             var blob = new Blob(['\ufeff', html], { type: 'application/msword' });
             var link = document.createElement('a');
             link.href = URL.createObjectURL(blob);

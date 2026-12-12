@@ -90,6 +90,7 @@ class AccountStatementReportController extends Controller
             'invoiceTotals' => $payload['invoice_totals'],
             'receipts' => $payload['receipts'],
             'receiptTotals' => $payload['receipt_totals'],
+            'summary' => $payload['summary'],
             'printedBy' => $payload['printed_by'],
             'df' => $df,
             'dt' => $dt,
@@ -134,6 +135,8 @@ class AccountStatementReportController extends Controller
             ? $this->buildTicketWiseRows($ledgerId, $df, $dt)
             : $this->buildInvoiceWiseRows($ledgerId, $df, $dt);
         $receiptRows = $this->buildReceiptPaymentRows($ledgerId, $df, $dt);
+        $invoiceTotals = $this->sumAmountColumns($invoiceRows);
+        $receiptTotals = $this->sumReceiptColumns($receiptRows);
 
         return [
             'client_label' => $this->clientLabel($ledger, $client),
@@ -142,11 +145,96 @@ class AccountStatementReportController extends Controller
             'ledger_name' => $ledger->Trans_Acc_Name,
             'report_mode' => $this->reportMode,
             'invoices' => $invoiceRows,
-            'invoice_totals' => $this->sumAmountColumns($invoiceRows),
+            'invoice_totals' => $invoiceTotals,
             'receipts' => $receiptRows,
-            'receipt_totals' => $this->sumReceiptColumns($receiptRows),
+            'receipt_totals' => $receiptTotals,
+            'summary' => $this->buildSummary($ledgerId, $df, $dt, $invoiceTotals, $receiptTotals),
             'printed_by' => Auth::user()->name ?? '',
         ];
+    }
+
+    /**
+     * Bottom Summary block from the attached Account Statement PDF sample.
+     *
+     * Net Sales = Opening + Sales + Debit Note + Bookings
+     * Net Receivable/Payable = Net Sales - Void/Refund - Cancellation - Receipt + Payments
+     */
+    private function buildSummary(int $ledgerId, string $df, string $dt, array $invoiceTotals, array $receiptTotals): array
+    {
+        $opening = round((float) Account::ob($df, $ledgerId), 2);
+        $sales = round((float) ($invoiceTotals['net_amount'] ?? 0), 2);
+        $debitNote = round($this->sumDebitNotes($ledgerId, $df, $dt), 2);
+        $bookings = 0.0;
+        $voidRefund = round($this->sumVoidRefunds($ledgerId, $df, $dt), 2);
+        $cancellation = 0.0;
+        $receipt = round((float) ($receiptTotals['receipts'] ?? 0), 2);
+        $payments = round((float) ($receiptTotals['payments'] ?? 0), 2);
+
+        $netSales = round($opening + $sales + $debitNote + $bookings, 2);
+        $netReceivable = round($netSales - $voidRefund - $cancellation - $receipt + $payments, 2);
+
+        return [
+            'gross_sales' => $netSales,
+            'opening_balance' => $opening,
+            'sales' => $sales,
+            'debit_note' => $debitNote,
+            'bookings' => $bookings,
+            'net_sales' => $netSales,
+            'void_refund' => $voidRefund,
+            'cancellation' => $cancellation,
+            'receipt' => $receipt,
+            'payments' => $payments,
+            'net_receivable' => $netReceivable,
+        ];
+    }
+
+    private function sumDebitNotes(int $ledgerId, string $df, string $dt): float
+    {
+        $invoiceIds = DB::table('sale_invoices')
+            ->where('ledger', $ledgerId)
+            ->where('type', 5)
+            ->whereBetween(DB::raw('DATE(inv_date)'), [$df, $dt])
+            ->pluck('id');
+
+        if ($invoiceIds->isEmpty()) {
+            return 0.0;
+        }
+
+        $total = 0.0;
+        foreach (['tickets', 'lead_hotels', 'visas', 'transports', 'other_sales'] as $table) {
+            $total += (float) DB::table($table)
+                ->whereIn('SID', $invoiceIds)
+                ->sum(DB::raw('COALESCE(receiveable, 0)'));
+        }
+
+        return $total;
+    }
+
+    private function sumVoidRefunds(int $ledgerId, string $df, string $dt): float
+    {
+        $fromTrans = (float) DB::table('transactions')
+            ->where('trans_acc_id', $ledgerId)
+            ->where('status', 1)
+            ->where('vt', 9)
+            ->where('dr_cr', 2)
+            ->whereBetween(DB::raw('DATE(trans_date)'), [$df, $dt])
+            ->sum('amount');
+
+        if ($fromTrans > 0 || !Schema::hasTable('refunds')) {
+            return $fromTrans;
+        }
+
+        $query = DB::table('refunds')
+            ->where('client_id', $ledgerId)
+            ->where('status', 1);
+
+        if (Schema::hasColumn('refunds', 'refund_date')) {
+            $query->whereBetween(DB::raw('DATE(refund_date)'), [$df, $dt]);
+        } else {
+            $query->whereBetween(DB::raw('DATE(created_at)'), [$df, $dt]);
+        }
+
+        return (float) $query->sum(DB::raw('COALESCE(net_refund, refund_amount, 0)'));
     }
 
     /**

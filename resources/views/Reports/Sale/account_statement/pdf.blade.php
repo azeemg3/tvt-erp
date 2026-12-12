@@ -53,6 +53,25 @@
         .total td { background: #d9d9d9; font-weight: bold; }
         .total-label { text-align: right; padding-right: 6px; }
         .group-start td { border-top: 1px dashed #666; }
+        .summary-wrap { width: 360px; margin: 8px auto 0; }
+        table.summary { width: 100%; border-collapse: collapse; }
+        table.summary .title td {
+            background: #6c757d;
+            color: #fff;
+            text-align: center;
+            font-weight: bold;
+            font-size: 11px;
+            padding: 4px;
+            border: 1px solid #5a6268;
+        }
+        table.summary td {
+            border: 1px solid #b0b0b0;
+            padding: 3px 6px;
+            font-size: 9px;
+        }
+        table.summary .label { text-align: left; }
+        table.summary .value { text-align: right; white-space: nowrap; font-weight: bold; width: 38%; }
+        table.summary .gross td, table.summary .net td { background: #d9d9d9; font-weight: bold; }
     </style>
 </head>
 <body>
@@ -199,11 +218,34 @@
         <tr><td colspan="7" class="center">No receipts/payments found for the selected filters.</td></tr>
     @endforelse
     <tr class="total">
-        <td colspan="5" class="total-label">Total :</td>
+        <td colspan="5" class="total-label">Total Receipts/Payments :</td>
         <td class="right">{{ $fmtAmt($receiptTotals['receipts'] ?? 0, true) }}</td>
         <td class="right">{{ $fmtAmt($receiptTotals['payments'] ?? 0, true) }}</td>
     </tr>
     </tbody>
 </table>
+
+@php
+    $s = $summary ?? [];
+    $fmtSummary = function ($n) {
+        return number_format((float) $n, 2);
+    };
+@endphp
+<div class="summary-wrap">
+    <table class="summary">
+        <tr class="title"><td colspan="2">Summary</td></tr>
+        <tr class="gross"><td class="label">Gross Sales :</td><td class="value">{{ $fmtSummary($s['gross_sales'] ?? 0) }}</td></tr>
+        <tr><td class="label">Opening Balance :</td><td class="value">{{ $fmtSummary($s['opening_balance'] ?? 0) }}</td></tr>
+        <tr><td class="label">(+) Sales :</td><td class="value">{{ $fmtSummary($s['sales'] ?? 0) }}</td></tr>
+        <tr><td class="label">(+) Debit Note :</td><td class="value">{{ $fmtSummary($s['debit_note'] ?? 0) }}</td></tr>
+        <tr><td class="label">(+) Bookings :</td><td class="value">{{ $fmtSummary($s['bookings'] ?? 0) }}</td></tr>
+        <tr class="net"><td class="label">Net Sales :</td><td class="value">{{ $fmtSummary($s['net_sales'] ?? 0) }}</td></tr>
+        <tr><td class="label">(-) Void/Refund :</td><td class="value">{{ $fmtSummary($s['void_refund'] ?? 0) }}</td></tr>
+        <tr><td class="label">(-) Cancellation :</td><td class="value">{{ $fmtSummary($s['cancellation'] ?? 0) }}</td></tr>
+        <tr><td class="label">(-) Receipt :</td><td class="value">{{ $fmtSummary($s['receipt'] ?? 0) }}</td></tr>
+        <tr><td class="label">(+) Payments :</td><td class="value">{{ $fmtSummary($s['payments'] ?? 0) }}</td></tr>
+        <tr class="net"><td class="label">Net Receivable/Payable :</td><td class="value">{{ $fmtSummary($s['net_receivable'] ?? 0) }}</td></tr>
+    </table>
+</div>
 </body>
 </html>

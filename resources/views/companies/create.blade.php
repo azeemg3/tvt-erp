@@ -109,6 +109,12 @@
                                     </div>
                                     <div class="col-xs-12 col-sm-12 col-md-3">
                                         <div class="form-group">
+                                            <label>App Version</label>
+                                            <input placeholder="e.g. 0.0.1" class="form-control form-control-sm" name="version" type="text" value="{{ old('version', $company->version ?: '0.0.1') }}">
+                                        </div>
+                                    </div>
+                                    <div class="col-xs-12 col-sm-12 col-md-3">
+                                        <div class="form-group">
                                             <label>Footer Contact No</label>
                                             <input placeholder="Footer Contact No" class="form-control form-control-sm" name="contact_no" type="text" value="{{ old('contact_no', $company->contact_no) }}">
                                         </div>

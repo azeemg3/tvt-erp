@@ -137,6 +137,7 @@ class CompanyController extends Controller
             'iata_no' => ['nullable', 'string', 'max:100'],
             'ntn' => ['nullable', 'string', 'max:100'],
             'powered_by' => ['nullable', 'string', 'max:255'],
+            'version' => ['nullable', 'string', 'max:50'],
             'contact_no' => ['nullable', 'string', 'max:255'],
             'address' => ['nullable', 'string', 'max:1000'],
             'logo' => ['nullable', 'image', 'mimes:jpeg,jpg,png,gif,webp,svg', 'max:2048'],
