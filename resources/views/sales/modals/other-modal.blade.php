@@ -96,7 +96,7 @@
                     </div>
                     <div class="row">
                         <div class="col-md-6">
-                            <div class="card card-dark rounded-0">
+                            <div class="card card-dark rounded-0 sale-sec sale-sec-customer">
                                 <div class="card-header rounded-0" style="padding: 5px;">
                                     <h3 class="card-title">Receiveable/Customer:</h3>
                                 </div>
@@ -145,7 +145,7 @@
                         </div>
                         <!--col-->
                         <div class="col-md-6">
-                            <div class="card card-dark rounded-0">
+                            <div class="card card-dark rounded-0 sale-sec sale-sec-net">
                                 <div class="card-header rounded-0" style="padding: 5px;">
                                     <h3 class="card-title">Net Sale:</h3>
                                 </div>

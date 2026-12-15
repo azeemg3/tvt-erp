@@ -6,10 +6,11 @@
     $__active    = $activeModule ?? \App\Support\ModuleManager::find($__activeSlug);
 @endphp
 <!-- Main Sidebar Container -->
-<aside class="main-sidebar sidebar-dark-primary elevation-4">
+<aside class="main-sidebar sidebar-light-primary">
     <!-- Brand Logo -->
-    <a href="{{ route('modules.index') }}" class="brand-link elevation-4 navbar-info" style="padding: 12px !important;" title="Switch module">
-        <span class="brand-text font-weight-light">{{ $company->name }}</span>
+    <a href="{{ route('modules.index') }}" class="brand-link dt-brand" title="Switch module">
+        <span class="dt-brand-mark">{{ mb_substr($company->name, 0, 1) }}</span>
+        <span class="brand-text">{{ $company->name }}</span>
     </a>
     <!-- Sidebar -->
     <div class="sidebar">
@@ -25,7 +26,7 @@
 
         <!-- Active module + switcher -->
         @if($__active)
-            <div class="px-2 pb-2">
+            <div class="pb-2 dt-module-switch">
                 <div class="dropdown">
                     <a href="#" class="btn btn-block btn-sm text-left {{ $__active['color'] ?? 'bg-gradient-primary' }} text-white d-flex align-items-center justify-content-between" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                         <span><i class="{{ $__active['icon'] ?? 'fas fa-cube' }} mr-2"></i>{{ $__active['label'] }}</span>

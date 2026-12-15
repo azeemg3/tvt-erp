@@ -1,18 +1,20 @@
 <!-- Navbar -->
-<nav class="main-header navbar navbar-expand navbar-info navbar-light">
+<nav class="main-header navbar navbar-expand navbar-white navbar-light">
     <!-- Left navbar links -->
     <ul class="navbar-nav">
         <li class="nav-item">
-            <a class="nav-link" data-widget="pushmenu" href="#" style="color: white" role="button"><i class="fas fa-bars"></i></a>
+            <a class="nav-link" data-widget="pushmenu" href="#" role="button" title="Toggle menu"><span class="dt-icon-btn"><i class="fas fa-bars"></i></span></a>
         </li>
         <li class="nav-item d-none d-sm-inline-block">
-            <a href="{{ route('modules.index') }}" class="nav-link" style="color: white" title="Switch module">
-                <i class="fas fa-th-large mr-1"></i> Modules
-                @isset($activeModule)
-                    @if($activeModule)
-                        <span class="badge badge-light ml-1">{{ $activeModule['label'] }}</span>
-                    @endif
-                @endisset
+            <a href="{{ route('modules.index') }}" class="nav-link" title="Switch module">
+                <span class="dt-module-chip">
+                    <i class="fas fa-th-large"></i> Modules
+                    @isset($activeModule)
+                        @if($activeModule)
+                            <span class="badge ml-1">{{ $activeModule['label'] }}</span>
+                        @endif
+                    @endisset
+                </span>
             </a>
         </li>
     </ul>
@@ -32,13 +34,12 @@
     <!-- Right navbar links -->
     <ul class="navbar-nav ml-auto">
         <!-- Messages Dropdown Menu -->
-        <li class="nav-item">
-            <a class="nav-link" href="{{ route('logout') }}"><i class="fas fa-sign-out-alt" style="color: white;"></i></a>
-        </li>
         <li class="nav-item dropdown">
-            <a class="nav-link" data-toggle="dropdown" href="#">
-                <i class="far fa-comments" style="color: white;"></i>
-                <span class="badge badge-danger navbar-badge">0</span>
+            <a class="nav-link" data-toggle="dropdown" href="#" title="Messages">
+                <span class="dt-icon-btn">
+                    <i class="far fa-comments"></i>
+                    <span class="badge badge-danger navbar-badge">0</span>
+                </span>
             </a>
             <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
                 <a href="#" class="dropdown-item">
@@ -94,9 +95,11 @@
         </li>
         <!-- Notifications Dropdown Menu -->
         <li class="nav-item dropdown">
-            <a class="nav-link" data-toggle="dropdown" href="#">
-                <i class="far fa-bell" style="color: white;"></i>
-                <span class="badge badge-warning navbar-badge">{{ auth()->user()->unreadNotifications()->count() }}</span>
+            <a class="nav-link" data-toggle="dropdown" href="#" title="Notifications">
+                <span class="dt-icon-btn">
+                    <i class="far fa-bell"></i>
+                    <span class="badge badge-warning navbar-badge">{{ auth()->user()->unreadNotifications()->count() }}</span>
+                </span>
             </a>
             <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
                 <span class="dropdown-item dropdown-header">{{ auth()->user()->unreadNotifications()->count() }} Notifications</span>
@@ -112,9 +115,35 @@
             </div>
         </li>
         <li class="nav-item">
-            <a class="nav-link" data-widget="control-sidebar" data-slide="true" href="#" role="button">
-                <i class="fas fa-th-large"></i>
+            <a class="nav-link" data-widget="control-sidebar" data-slide="true" href="#" role="button" title="Panel">
+                <span class="dt-icon-btn"><i class="fas fa-th-large"></i></span>
             </a>
+        </li>
+        <!-- User menu (logout moved here; same route) -->
+        <li class="nav-item dropdown">
+            <a class="nav-link" data-toggle="dropdown" href="#" title="{{ auth()->user()->name }}">
+                <span class="dt-user-toggle">
+                    <span class="dt-avatar">{{ mb_substr(auth()->user()->name, 0, 1) }}</span>
+                    <span class="dt-user-name d-none d-md-inline">{{ auth()->user()->name }}</span>
+                    <i class="fas fa-angle-down text-muted d-none d-md-inline"></i>
+                </span>
+            </a>
+            <div class="dropdown-menu dropdown-menu-right dt-user-menu" style="min-width: 220px;">
+                <div class="dt-user-head">
+                    <span class="dt-avatar dt-avatar-lg">{{ mb_substr(auth()->user()->name, 0, 1) }}</span>
+                    <div class="min-width-0">
+                        <strong class="text-truncate">{{ auth()->user()->name }}</strong>
+                        <small class="d-block text-truncate">{{ auth()->user()->email }}</small>
+                    </div>
+                </div>
+                <a href="{{ route('modules.index') }}" class="dropdown-item mt-1">
+                    <i class="fas fa-th-large mr-2"></i> Switch Module
+                </a>
+                <div class="dropdown-divider"></div>
+                <a href="{{ route('logout') }}" class="dropdown-item text-danger">
+                    <i class="fas fa-sign-out-alt mr-2"></i> Logout
+                </a>
+            </div>
         </li>
     </ul>
 </nav>

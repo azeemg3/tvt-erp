@@ -33,33 +33,56 @@
                             </select>
                         </div>
                     </div>
-                    <div class="row">
-                        <div class="form-group col-md-3">
-                            <label for="exampleInputEmail1">Client A/C</label>
-                            <select name="payment_from" class="form-control form-control-sm select2 client_inv">
-                                <option value="">Select</option>
-                                {!! App\Models\Accounts\TransactionAccount::client_dd() !!}
-                            </select>
+                    {{-- Receipt lines: a new row opens automatically once an amount is entered on the last row --}}
+                    <div class="rv-lines-wrap mb-3">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <label class="mb-0">Receipt Lines</label>
+                            <small class="text-muted">Enter an amount and a new line opens automatically &middot; press <kbd>Enter</kbd> to jump to it</small>
                         </div>
-                        <div class="form-group col-md-1">
-                            <label for="exampleInputEmail1">Inv List</label>
-                            <select name="SID" class="form-control form-control-sm row invoices">
-
-                            </select>
-                        </div>
-                        <div class="form-group col-md-4">
-                            <label>Narration</label>
-                            <textarea name="narration" class="form-control form-control-sm narration" rows="10" placeholder="Narration" style="height: 40px !important;"></textarea>
-                        </div>
-                        <div class="form-group col-md-2">
-                            <label>Balance</label>
-                            <input type="number" class="form-control form-control-sm balance" disabled="" placeholder="Balance">
-                        </div>
-                        <div class="form-group col-md-2">
-                            <label>Amount</label>
-                            <input type="number" name="amount" class="form-control form-control-sm" placeholder="Paid Amount">
+                        <div class="table-responsive">
+                            <table class="table table-bordered mb-0 rv-lines">
+                                <thead>
+                                <tr>
+                                    <th style="width: 36px;">#</th>
+                                    <th style="width: 24%;">Client A/C</th>
+                                    <th style="width: 110px;">Inv List</th>
+                                    <th>Narration</th>
+                                    <th style="width: 120px;">Balance</th>
+                                    <th style="width: 140px;">Amount</th>
+                                    <th style="width: 40px;"></th>
+                                </tr>
+                                </thead>
+                                <tbody id="rv-lines-body"></tbody>
+                                <tfoot>
+                                <tr>
+                                    <td colspan="5" class="text-right"><strong>Total</strong> <small class="text-muted">(<span id="rv-line-count">0</span> line(s))</small></td>
+                                    <td class="text-right"><strong id="rv-total">0.00</strong></td>
+                                    <td></td>
+                                </tr>
+                                </tfoot>
+                            </table>
                         </div>
                     </div>
+                    <template id="rv-line-tpl">
+                        <tr class="rv-line">
+                            <td class="rv-no text-center"></td>
+                            <td>
+                                <select data-field="payment_from" class="form-control form-control-sm rv-client">
+                                    <option value="">Select</option>
+                                    {!! App\Models\Accounts\TransactionAccount::client_dd() !!}
+                                </select>
+                            </td>
+                            <td>
+                                <select data-field="SID" class="form-control form-control-sm rv-inv">
+                                    <option value="">Select</option>
+                                </select>
+                            </td>
+                            <td><textarea data-field="narration" class="form-control form-control-sm rv-narration" rows="1" placeholder="Narration"></textarea></td>
+                            <td><input type="number" class="form-control form-control-sm rv-balance" readonly tabindex="-1" placeholder="Balance"></td>
+                            <td><input type="number" step="0.01" min="0" data-field="amount" class="form-control form-control-sm rv-amount text-right" placeholder="Paid Amount"></td>
+                            <td class="text-center"><button type="button" class="btn btn-xs btn-default rv-remove" title="Remove line" tabindex="-1"><i class="fas fa-times"></i></button></td>
+                        </tr>
+                    </template>
                     <div class="row">
                         <div class="form-group col-md-2">
                             <label>Cheque</label>

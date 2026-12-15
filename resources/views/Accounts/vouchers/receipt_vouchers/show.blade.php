@@ -71,8 +71,15 @@
             @endforeach
         </tbody>
         <tfoot>
+        @php $voucherTotal = collect($result)->sum('amount'); @endphp
+        @if(count($result) > 1)
+        <tr style="border: 1px solid #000;">
+            <td colspan="2" style="border: 1px solid #000; padding: 2px;text-align:right;"><strong>Total</strong></td>
+            <td style="border: 1px solid #000; padding: 2px;text-align:right;"><strong>{{ $voucherTotal }}</strong></td>
+        </tr>
+        @endif
         <tr style="border-top: 1px solid #000;">
-            <td colspan="3" style="padding: 10px;text-align: left;"> <strong>In Words: </strong><u> {{ App\Helpers\Account::convertNumberToWord($result[0]->amount) }} </u></td>
+            <td colspan="3" style="padding: 10px;text-align: left;"> <strong>In Words: </strong><u> {{ App\Helpers\Account::convertNumberToWord($voucherTotal) }} </u></td>
         </tr>
         </tfoot>
     </table>

@@ -18,6 +18,9 @@
     <link rel="stylesheet" href="{{ URL::asset('public/dist/css/adminlte.min.css') }}">
     <!-- Google Font: Source Sans Pro -->
     <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700" rel="stylesheet">
+    <!-- Dreams ERP theme skin (visual layer only) -->
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ URL::asset('public/dist/css/dreams-theme.css') }}?v=4">
 </head>
 <body class="hold-transition login-page">
 <div class="login-box">

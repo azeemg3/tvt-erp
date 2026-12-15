@@ -156,9 +156,9 @@
                     <!--row-->
                     <div class="row">
                         <div class="col-md-3">
-                            <div class="card card-gray rounded-0">
+                            <div class="card card-gray rounded-0 sale-sec sale-sec-details">
                                 <div class="card-header rounded-0" style="padding: 5px;">
-                                    <h3 class="card-title">Ticekt Details</h3>
+                                    <h3 class="card-title">Ticket Details</h3>
                                 </div>
                                 <!-- /.card-header -->
                                 <div class="card-body" style="padding: 0.5rem;">
@@ -253,7 +253,7 @@
                         </div>
                         <!--col-->
                         <div class="col-md-3">
-                            <div class="card card-gray rounded-0">
+                            <div class="card card-gray rounded-0 sale-sec sale-sec-vendor">
                                 <div class="card-header rounded-0" style="padding: 5px;">
                                     <h3 class="card-title">Payable/Vendor:</h3>
                                 </div>
@@ -322,7 +322,7 @@
                         </div>
                         <!--col-->
                         <div class="col-md-3">
-                            <div class="card card-gray rounded-0">
+                            <div class="card card-gray rounded-0 sale-sec sale-sec-customer">
                                 <div class="card-header rounded-0" style="padding: 5px;">
                                     <h3 class="card-title">Receiveable/Customer:</h3>
                                 </div>
@@ -401,7 +401,7 @@
                         </div>
                         <!--col-->
                         <div class="col-md-3">
-                            <div class="card card-gray rounded-0">
+                            <div class="card card-gray rounded-0 sale-sec sale-sec-net">
                                 <div class="card-header rounded-0" style="padding: 5px;">
                                     <h3 class="card-title">Net Sale:</h3>
                                 </div>

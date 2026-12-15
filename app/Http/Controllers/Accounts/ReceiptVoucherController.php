@@ -60,19 +60,33 @@ class ReceiptVoucherController extends Controller
             'payment_type.required'=>'Payment Type Required',
         ];
         $this->validate($request, $rules, $message);
-        $data=$request->except(['_token','narration','OB','SID']);
+
+        // Receipt lines: one per client/invoice. Older single-line posts
+        // (payment_from / SID / narration / amount) are still accepted.
+        $lines = $this->receiptLines($request);
+        if (! count($lines)) {
+            return response()->json([
+                'success' => 'false',
+                'errors'  => ['lines' => ['Add at least one line with Client A/C and Amount']],
+            ], 422);
+        }
+        $total     = round(array_sum(array_column($lines, 'amount')), 2);
+        $first     = $lines[0];
+        $remarks   = implode(' | ', array_filter(array_column($lines, 'narration')));
+
+        // Voucher header: only real receipt_vouchers columns
+        $data = $request->only(['trans_date', 'posting_date', 'payment_to', 'payment_type',
+            'cheque', 'currency', 'conversion_rate', 'ref']);
+        $data['payment_from'] = $first['payment_from'];
+        $data['amount']       = $total;
+        $data['remarks']      = $remarks;
         $id=$request->id;
         //account entry
         $tData['trans_date']=$request->trans_date;
         $tData['payment_type']=$request->payment_type;
         $tData['posting_date']=$request->posting_date;
-        $tData['payment_to']=$request->payment_to;
-        $tData['payment_from']=$request->payment_from;
-        $tData['narration']=$request->narration;
-        $tData['amount']=$request->amount;
         $tData['status']=1;
         $tData['vt']=1;
-        $tData['SID']=$request->SID;
         if(isset($request->attach_file)) {
             $photo=$request->attach_file;
             $docFile=url('/storage/app/'.$photo->store('public/vouchers/receipt_voucher'));
@@ -81,39 +95,40 @@ class ReceiptVoucherController extends Controller
         DB::beginTransaction();
         try {
             if ($id == '' || $id == 0) {
-                $data['trans_code']=Account::trans_code();
+                $transCode=Account::trans_code();
+                $data['trans_code']=$transCode;
                 $data['Created_by']=Auth::user()->id;
-                $data['remarks']=$request->narration;
                 $ret=ReceiptVoucher::create($data);
                 $tData['Parent_Type']=$ret->id;
-                $tData['Created_By']=Auth::user()->id;
-                //dr to cash bank
-                $tData['trans_code']=Account::trans_code();
-                $tData['trans_acc_id']=$request->payment_to;
-                $tData['dr_cr']=1;
-                Transaction::create($tData);
-                //cr to client
-                $tData['trans_acc_id']=$request->payment_from;
-                $tData['dr_cr']=2;
-                Transaction::create($tData);
             } else {
+                $transCode=$id;
                 $data['Updated_by']=Auth::user()->id;
-                $data['remarks']=$request->narration;
                 ReceiptVoucher::where('trans_code', $id)->update($data);
                 Transaction::where('trans_code', $id)->delete();
-                $tData['Created_By']=Auth::user()->id;
-                //dr to cash bank
-                $tData['trans_code']=$id;
-                $tData['trans_acc_id']=$request->payment_to;
-                $tData['dr_cr']=1;
-                Transaction::create($tData);
-                //cr to client
-                $tData['trans_acc_id']=$request->payment_from;
-                $tData['dr_cr']=2;
-                Transaction::create($tData);
+            }
+            $tData['Created_By']=Auth::user()->id;
+            $tData['trans_code']=$transCode;
+            //dr to cash bank: one entry for the voucher total
+            Transaction::create(array_merge($tData, [
+                'trans_acc_id' => $request->payment_to,
+                'dr_cr'        => 1,
+                'amount'       => $total,
+                'narration'    => count($lines) === 1 ? $first['narration'] : $remarks,
+                'SID'          => count($lines) === 1 ? $first['SID'] : null,
+            ]));
+            //cr to each client line
+            foreach ($lines as $line) {
+                Transaction::create(array_merge($tData, [
+                    'trans_acc_id' => $line['payment_from'],
+                    'dr_cr'        => 2,
+                    'amount'       => $line['amount'],
+                    'narration'    => $line['narration'],
+                    'SID'          => $line['SID'],
+                ]));
             }
             DB::commit();
         }catch (\Illuminate\Database\QueryException $e){
+            DB::rollBack();
             $code = $e->errorInfo[1];
             return response()->json([
                 'success' => 'false',
@@ -122,6 +137,42 @@ class ReceiptVoucherController extends Controller
             ], 400);
         }
         return response()->json(['success' => 'Added new record Successfully.']);
+    }
+
+    /**
+     * Normalise posted receipt lines; rows without client or amount are skipped
+     * (the form always keeps one empty row open at the bottom).
+     *
+     * @return array<int, array{payment_from:int, SID:?int, narration:?string, amount:float}>
+     */
+    protected function receiptLines(Request $request): array
+    {
+        $rows = $request->input('lines');
+        if (! is_array($rows)) {
+            $rows = [[
+                'payment_from' => $request->payment_from,
+                'SID'          => $request->SID,
+                'narration'    => $request->narration,
+                'amount'       => $request->amount,
+            ]];
+        }
+
+        $lines = [];
+        foreach ($rows as $row) {
+            $client = (int) ($row['payment_from'] ?? 0);
+            $amount = round((float) ($row['amount'] ?? 0), 2);
+            if ($client <= 0 || $amount <= 0) {
+                continue;
+            }
+            $lines[] = [
+                'payment_from' => $client,
+                'SID'          => ! empty($row['SID']) ? (int) $row['SID'] : null,
+                'narration'    => $row['narration'] ?? null,
+                'amount'       => $amount,
+            ];
+        }
+
+        return $lines;
     }
     //@listing data
     public function get_data(Request $request){
@@ -160,6 +211,16 @@ class ReceiptVoucherController extends Controller
             ->join('transactions','receipt_vouchers.trans_code','transactions.trans_code')
             ->select('*', 'transactions.SID AS invID')
             ->where(['receipt_vouchers.trans_code'=>$id])->first();
+
+        if (! $result) {
+            return response()->json(['message' => 'Voucher not found'], 404);
+        }
+
+        // one entry per client credit (old vouchers simply have one)
+        $result->lines = Transaction::where(['trans_code' => $id, 'vt' => 1, 'dr_cr' => 2])
+            ->orderBy('id')
+            ->get(['trans_acc_id AS payment_from', 'SID', 'narration', 'amount']);
+
         return response()->json($result);
     }
 

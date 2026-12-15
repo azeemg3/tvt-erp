@@ -39,6 +39,11 @@
 	<link rel="stylesheet" href="{{ URL::asset('public/dist/css/toastr.min.css') }}">
 	<!-- summernote -->
 	<link rel="stylesheet" href="{{ URL::asset('public/plugins/summernote/summernote-bs4.css') }}">
+	<!-- Dreams ERP theme skin (visual layer only; must stay last) -->
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="{{ URL::asset('public/dist/css/dreams-theme.css') }}?v=4">
 </head>
 <body class="hold-transition sidebar-mini layout-navbar-fixed layout-footer-fixed text-sm">
         {{--<div class="loader-bg">--}}
@@ -183,6 +188,30 @@
             }
         })
     }
+</script>
+<script>
+	// Theme: add a close (x) button to modal headers that have none.
+	// It clicks the modal's existing Close button, so any onclick logic still runs.
+	$(document).on('show.bs.modal', '.modal', function (e) {
+		if (e.target !== this) {
+			return;
+		}
+		var $modal = $(this);
+		var $header = $modal.find('.modal-header').first();
+		if (!$header.length || $header.find('.close, [data-dismiss="modal"]').length) {
+			return;
+		}
+		$('<button type="button" class="close dt-modal-close" aria-label="Close"><span aria-hidden="true">&times;</span></button>')
+			.appendTo($header)
+			.on('click', function () {
+				var $dismiss = $modal.find('.modal-footer [data-dismiss="modal"]').first();
+				if ($dismiss.length) {
+					$dismiss.trigger('click');
+				} else {
+					$modal.modal('hide');
+				}
+			});
+	});
 </script>
 @stack('scripts')
 </body>

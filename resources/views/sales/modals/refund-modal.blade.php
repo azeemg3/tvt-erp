@@ -99,7 +99,7 @@
                     </div>
                     <div class="row">
                         <div class="col-md-3">
-                            <div class="card card-gray rounded-0">
+                            <div class="card card-gray rounded-0 sale-sec sale-sec-details">
                                 <div class="card-header rounded-0" style="padding: 5px;">
                                     <h3 class="card-title">Ticket Details</h3>
                                 </div>
@@ -176,7 +176,7 @@
                             </div>
                         </div>
                         <div class="col-md-3">
-                            <div class="card card-gray rounded-0">
+                            <div class="card card-gray rounded-0 sale-sec sale-sec-vendor">
                                 <div class="card-header rounded-0" style="padding: 5px;">
                                     <h3 class="card-title">Payable/Vendor</h3>
                                 </div>
@@ -235,7 +235,7 @@
                             </div>
                         </div>
                         <div class="col-md-3">
-                            <div class="card card-gray rounded-0">
+                            <div class="card card-gray rounded-0 sale-sec sale-sec-customer">
                                 <div class="card-header rounded-0" style="padding: 5px;">
                                     <h3 class="card-title">Receivable/Customer</h3>
                                 </div>
@@ -302,7 +302,7 @@
                             </div>
                         </div>
                         <div class="col-md-3">
-                            <div class="card card-gray rounded-0">
+                            <div class="card card-gray rounded-0 sale-sec sale-sec-net">
                                 <div class="card-header rounded-0" style="padding: 5px;">
                                     <h3 class="card-title">Net Refund</h3>
                                 </div>
