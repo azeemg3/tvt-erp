@@ -36,6 +36,9 @@
                                     </div>
                                 </div>
                             </div>
+                            @if(empty($result))
+                                <div class="alert alert-warning">Currency rates are not available right now. Please try again later.</div>
+                            @endif
                             <table id="example2" class="table table-bordered table-hover">
                                 <thead>
                                 <tr>
@@ -56,6 +59,7 @@
                                 @endforeach
                                 </tbody>
                             </table>
+                            <small><a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a></small>
                         </div>
 
                     </div>
