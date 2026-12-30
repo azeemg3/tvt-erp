@@ -263,7 +263,7 @@
         <!-- /.content -->
     </div>
     <!-- /.content-wrapper -->
-    @include('Setup.Clients.modal')
+    @include('setup.clients.modal')
     <script>
         function add_new() {
             $("#new").modal();

@@ -89,8 +89,8 @@
     </div>
     <!-- /.content-wrapper -->
     @include('Rate_setup.hotel_rate.modal')
-    @include('Setup.hotels.modal')
-    @include('Setup.hotel_rooms.modal')
+    @include('setup.hotels.modal')
+    @include('setup.hotel_rooms.modal')
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
     {{--<script src="http://demos.codexworld.com/includes/js/bootstrap.js"></script>--}}
     <script src="http://demos.codexworld.com/multi-select-dropdown-list-with-checkbox-jquery/jquery.multiselect.js"></script>

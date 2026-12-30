@@ -100,7 +100,7 @@
     @include('umrah.group_details.ground_services-modal')
     @include ('umrah.ground_services.modal')
     @include('umrah.group_details.voucher_amount-modal')
-    @include('Setup.hotels.modal')
+    @include('setup.hotels.modal')
     @include('cities.modal')
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
     @include('umrah.group_details.js_func')

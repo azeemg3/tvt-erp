@@ -13,7 +13,7 @@ class SourceController extends Controller
      */
     public function index()
     {
-        return view('Setup.Sources.index');
+        return view('setup.Sources.index');
     }
 
     /**

@@ -67,7 +67,7 @@
     <!-- /.content-wrapper -->
     @include('umrah.reservations.hotel_reservation.modal')
     @include('cities.modal')
-    @include('Setup.hotels.modal')
+    @include('setup.hotels.modal')
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
     <script>
         $(function () {

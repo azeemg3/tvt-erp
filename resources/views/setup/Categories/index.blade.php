@@ -76,7 +76,7 @@
         <!-- /.content -->
     </div>
     <!-- /.content-wrapper -->
-    @include('Setup.Categories.modal')
+    @include('setup.Categories.modal')
     <script>
         function add_new() {
             $("#new").modal();

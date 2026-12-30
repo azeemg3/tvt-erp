@@ -49,7 +49,7 @@
         <!-- /.content -->
     </div>
     <!-- /.content-wrapper -->
-    @include('Setup.ticket_sources.modal')
+    @include('setup.ticket_sources.modal')
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
     <script>
         function add_new() {

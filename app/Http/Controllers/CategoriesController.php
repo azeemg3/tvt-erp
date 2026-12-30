@@ -13,7 +13,7 @@ class CategoriesController extends Controller
      */
     public function index()
     {
-        return view('Setup.Categories.index');
+        return view('setup.Categories.index');
     }
 
     /**

@@ -20,7 +20,7 @@ class TicketSourceController extends Controller
      */
     public function index()
     {
-        return view('Setup.ticket_sources.index');
+        return view('setup.ticket_sources.index');
     }
 
     /**

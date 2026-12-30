@@ -79,7 +79,7 @@
         <!-- /.content -->
     </div>
     <!-- /.content-wrapper -->
-    @include('Setup.Regions.modal')
+    @include('setup.Regions.modal')
     <script>
         function add_new() {
             $("#new").modal();

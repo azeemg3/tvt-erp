@@ -13,7 +13,7 @@ class ClientController extends Controller
      */
     public function index()
     {
-        return view('Setup.Clients.index');
+        return view('setup.clients.index');
     }
 
     /**

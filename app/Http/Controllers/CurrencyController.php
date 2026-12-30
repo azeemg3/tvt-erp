@@ -18,7 +18,7 @@ class CurrencyController extends Controller
     {
         $result=\AmrShawky\LaravelCurrency\Facade\Currency::rates()->latest()
             ->get();
-        return view('Setup.Currencies.index',compact('result'));
+        return view('setup.Currencies.index',compact('result'));
     }
 
     /**
@@ -73,7 +73,7 @@ class CurrencyController extends Controller
         $result=\AmrShawky\LaravelCurrency\Facade\Currency::rates()->latest()->base($base)
             ->get();
         Session::put('currencies',$result);
-        return view('Setup.Currencies.currency_api',compact('result','base'));
+        return view('setup.Currencies.currency_api',compact('result','base'));
     }
     /**
      * Display the specified resource.
@@ -123,7 +123,7 @@ class CurrencyController extends Controller
      * currency history
      */
     public function currency_history(){
-        return view('Setup.Currencies.currency_history');
+        return view('setup.Currencies.currency_history');
     }
     public function get_currency_history(){
         return DailyCurrencyRate::with('country')->orderByDesc('id')->get();

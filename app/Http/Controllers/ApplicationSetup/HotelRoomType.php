@@ -19,7 +19,7 @@ class HotelRoomType extends Controller
      */
     public function index()
     {
-        return view('Setup.hotel_rooms.index');
+        return view('setup.hotel_rooms.index');
     }
 
     /**

@@ -106,7 +106,7 @@
         <!-- /.content -->
     </div>
     <!-- /.content-wrapper -->
-    @include('Setup.Sources.modal')
+    @include('setup.Sources.modal')
     <script>
         function add_new() {
             $("#new").modal();
