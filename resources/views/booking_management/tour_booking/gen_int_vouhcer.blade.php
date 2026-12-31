@@ -41,7 +41,7 @@
                 <img src="{{ url('storage/app/qr-codes/'.$booking_details->booking_no.'.png') }}" width="100" />
             </td>
             <td width="33.33%" style="text-align: right;">
-                <img src="{{ $company->logo_url }}" width="100" />
+                <img src="{{ $company->logo_pdf_src }}" width="100" />
                 {{--<p style="font-size: 12px;"> (A Project of Hussain Int)</p>--}}
                 <br>
                 Voucher#: {{ $booking_details->booking_no }}

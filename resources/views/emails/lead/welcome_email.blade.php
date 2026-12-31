@@ -20,7 +20,7 @@
                 <table class="es-content" cellspacing="0" cellpadding="0" align="center">
                     <tbody>
                     <tr>
-                        <td align="center"><img src="https://uotrips.com/uotrips-web/public/images/ur-owntrips-logo.png"> </td>
+                        <td align="center"><img src="{{ $company->logo_url }}" alt="{{ $company->name }}" style="max-height: 100px;"> </td>
                     </tr>
                     <tr>
                         <td class="" style="background-color: #ffa73b;" esd-custom-block-id="6340" bgcolor="#ffa73b" align="center">
@@ -82,8 +82,8 @@
                                                             <td class="esd-block-text es-p20t es-p20b es-p30r es-p30l es-m-txt-l" bgcolor="#ffffff" align="left">
                                                                 <p>Thanks for giving us a chance to serve you, our committment is your satisfaction.</p>
                                                                 <p>For any Travel need , we are always at your kind service and just a click away.</p>
-                                                                <h3>Call: <a target="_blank" href="https://api.whatsapp.com/send?phone=923332071887&amp;text=Thank you for contacting uotrips.com">+92 21-35210452</a>  or visit <a target="_blank" href="http://uotrips.com">uotrips.com</a></h3>
-                                                                <p>Make Your Own Trips with us</p>
+                                                                <h3>Call: <a href="tel:{{ preg_replace('/[^0-9+]/', '', (string) $company->phone) }}">{{ $company->phone }}</a>@if($company->website_url) or visit <a target="_blank" href="{{ $company->website_url }}">{{ $company->website }}</a>@endif</h3>
+                                                                <p>Plan your next trip with {{ $company->name }}</p>
                                                             </td>
                                                         </tr>
 
@@ -94,7 +94,7 @@
                                                         </tr>
                                                         <tr>
                                                             <td class="esd-block-text es-p20t es-p40b es-p30r es-p30l es-m-txt-l" align="left">
-                                                                <p>Your Own Trips,</p>
+                                                                <p>{{ $company->name }}</p>
                                                             </td>
                                                         </tr>
                                                         </tbody>
@@ -172,7 +172,7 @@
                                                         </tr>
                                                         <tr>
                                                             <td class="esd-block-text es-p30b es-p30r es-p30l" esdev-links-color="#ffa73b" align="center">
-                                                                <a target="_blank" href="http://www.uotrips.com/" style="color: #ffa73b;">We’re here, ready to talk</a></td>
+                                                                <a target="_blank" href="{{ $company->website_url ?: 'mailto:' . $company->email }}" style="color: #ffa73b;">We’re here, ready to talk</a></td>
                                                         </tr>
                                                         </tbody>
                                                     </table>

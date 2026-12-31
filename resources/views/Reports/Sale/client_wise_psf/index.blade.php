@@ -217,8 +217,8 @@
                                 <div class="report-footer report-show">
                                     <table>
                                         <tr>
-                                            <td style="text-align: left;">Copyright &copy; {{ date('Y') }} Tour Vision Travel Pvt Ltd.</td>
-                                            <td style="text-align: center;">Website: www.toursvision.com</td>
+                                            <td style="text-align: left;">Copyright &copy; {{ date('Y') }} {{ $company->name }}.</td>
+                                            <td style="text-align: center;">Website: {{ $company->website }}</td>
                                             <td style="text-align: right;">All rights reserved.</td>
                                         </tr>
                                     </table>
@@ -369,7 +369,7 @@
         });
 
         function emailReport() {
-            var subject = encodeURIComponent('Client Wise PSF Report - {{ $company->name }}');
+            var subject = encodeURIComponent('Client Wise PSF Report - ' + @json($company->name));
             var body = encodeURIComponent('Please find the Client Wise PSF report.\n\nFrom: ' + $('#display_from').text() + '\nTo: ' + $('#display_to').text());
             window.location.href = 'mailto:?subject=' + subject + '&body=' + body;
         }

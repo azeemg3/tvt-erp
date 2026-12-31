@@ -127,7 +127,7 @@ class CompanyController extends Controller
     protected function validateCompany(Request $request): array
     {
         return $request->validate([
-            'name' => ['nullable', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255'],
             'contact_name' => ['nullable', 'string', 'max:255'],
             'contact_mobile' => ['nullable', 'string', 'max:50'],
             'phone' => ['nullable', 'string', 'max:50'],

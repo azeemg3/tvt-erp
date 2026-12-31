@@ -51,7 +51,7 @@
                             <table id="example2" class="table table-striped">
                                 <thead>
                                 <tr>
-                                    <th class="text-center"><i class="fa fa-users"></i> Tourvision Travel & Tours</th>
+                                    <th class="text-center"><i class="fa fa-users"></i> {{ $company->name }}</th>
                                 </tr>
                                 </thead>
                                 <tr>

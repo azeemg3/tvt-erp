@@ -357,7 +357,7 @@
         }
 
         function emailReport() {
-            var subject = encodeURIComponent('Client Position Report - {{ $company->name }}');
+            var subject = encodeURIComponent('Client Position Report - ' + @json($company->name));
             var body = encodeURIComponent(
                 'Please find the Client Position Report.\n\nFrom: ' +
                 $('#display_from').text() + '\nTo: ' + $('#display_to').text()

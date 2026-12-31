@@ -29,7 +29,7 @@
     <table width="100%" style="font-family: sans-serif;line-height: 1.2">
         <tr>
             <td width="60%" style="text-align: left;">
-                <h4 style="font-size: 14px;">{{ $company->name }} <span style="font-size: 10px">(Project of Hassain Int)</span></h4>
+                <h4 style="font-size: 14px;">{{ $company->name }} @if($company->powered_by)<span style="font-size: 10px">(Project of {{ $company->powered_by }})</span>@endif</h4>
                 <p style="font-size: 10px">{{ $company->address }}<br>
                     Phone: {{ $company->phone }}<br>
                     Email: {{ $company->email }}

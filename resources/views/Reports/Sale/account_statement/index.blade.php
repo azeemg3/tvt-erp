@@ -522,7 +522,7 @@
         $('#printDiv').on('click', function () { window.print(); });
 
         function emailReport() {
-            var subject = encodeURIComponent('{{ $reportTitle }} - {{ $company->name }}');
+            var subject = encodeURIComponent('{{ $reportTitle }} - ' + @json($company->name));
             var body = encodeURIComponent(
                 'Please find the {{ $reportTitle }}.\n\nClient: ' +
                 ($('#client_code').text() + ' ' + $('#client_name').text()).trim() +

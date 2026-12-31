@@ -200,8 +200,8 @@
                                 <div class="report-footer report-show">
                                     <table width="100%">
                                         <tr>
-                                            <td style="text-align: left;">Copyright &copy; {{ date('Y') }} Tour Vision Travel Pvt Ltd.</td>
-                                            <td style="text-align: center;">Website: www.toursvision.com</td>
+                                            <td style="text-align: left;">Copyright &copy; {{ date('Y') }} {{ $company->name }}.</td>
+                                            <td style="text-align: center;">Website: {{ $company->website }}</td>
                                             <td style="text-align: right;">All rights reserved.</td>
                                         </tr>
                                     </table>

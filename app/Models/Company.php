@@ -7,11 +7,6 @@ use Illuminate\Database\Eloquent\Model;
 class Company extends Model
 {
     /**
-     * Fallback address used before the company profile has been configured.
-     */
-    const DEFAULT_ADDRESS = 'UG-9, Big City Plaza, Liberty Round About, Gulberg III, Lahore, PK';
-
-    /**
      * Default logo asset path (relative to the public root, matching how the
      * existing print templates reference images via URL::asset()).
      */
@@ -31,8 +26,9 @@ class Company extends Model
     /**
      * Get the active (single) company profile.
      *
-     * Falls back to a non-persisted instance carrying the default values so the
-     * views/PDF templates keep rendering even before the table is migrated/seeded.
+     * Falls back to a non-persisted instance (app name + default logo only) so
+     * views/PDF templates keep rendering before the company setup is saved,
+     * without printing contact details nobody entered.
      */
     public static function current(): self
     {
@@ -52,16 +48,6 @@ class Company extends Model
         if (!$company) {
             $company = new static([
                 'name' => config('app.name', 'Company'),
-                'address' => self::DEFAULT_ADDRESS,
-                'phone' => '4298765432',
-                'email' => 'sales@uotrips.co',
-                'website' => 'www.uotrips.com',
-                'govt_lic_no' => '321',
-                'iata_no' => '133',
-                'ntn' => '85212',
-                'powered_by' => 'Al-Hussain Int',
-                'version' => '0.0.1',
-                'contact_no' => '+92 021 35210452 - +92 333 2071887',
                 'logo' => self::DEFAULT_LOGO,
             ]);
         }
@@ -120,14 +106,6 @@ class Company extends Model
     }
 
     /**
-     * Address with a safe fallback so print/report headers never render blank.
-     */
-    public function getAddressAttribute($value): string
-    {
-        return $value !== null && $value !== '' ? $value : self::DEFAULT_ADDRESS;
-    }
-
-    /**
      * Fully-qualified URL for the company logo, with a safe fallback so print
      * headers always render an image.
      */
@@ -136,5 +114,23 @@ class Company extends Model
         $path = $this->logo !== null && $this->logo !== '' ? $this->logo : self::DEFAULT_LOGO;
 
         return asset($path);
+    }
+
+    /**
+     * Logo source for dompdf templates: the local file, because dompdf cannot
+     * reliably download the logo over HTTPS (e.g. self-signed certificates).
+     * Falls back to the URL when the file is not on disk.
+     */
+    public function getLogoPdfSrcAttribute(): string
+    {
+        $path = $this->logo !== null && $this->logo !== '' ? $this->logo : self::DEFAULT_LOGO;
+
+        foreach ([public_path(preg_replace('#^public/#', '', $path)), base_path($path)] as $file) {
+            if (is_file($file)) {
+                return $file;
+            }
+        }
+
+        return $this->logo_url;
     }
 }

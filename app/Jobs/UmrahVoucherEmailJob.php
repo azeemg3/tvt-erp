@@ -34,7 +34,7 @@ class UmrahVoucherEmailJob implements ShouldQueue
     public function handle()
     {
         $data["email"] = "azeemkhalidg3@gmail.com";
-        $data["title"] = "From uotrips.com";
+        $data["title"] = "From " . \App\Models\Company::current()->name;
         $data["body"] = "This is Demo";
         $files = [
             Storage::get('public/umrah_voucher/invoice_14.pdf'),

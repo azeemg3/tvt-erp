@@ -422,7 +422,7 @@
         }
 
         function emailReport() {
-            var subject = encodeURIComponent('Invoice Wise Aging - {{ $company->name }}');
+            var subject = encodeURIComponent('Invoice Wise Aging - ' + @json($company->name));
             var body = encodeURIComponent(
                 'Please find the Invoice Wise Aging report.\n\nClient: ' +
                 ($('#client_code').text() + ' ' + $('#client_name').text()).trim() +
